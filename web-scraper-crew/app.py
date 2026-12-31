@@ -72,6 +72,7 @@ if run_clicked:
                 st.session_state["last_logs"] = _strip_ansi(log_buffer.getvalue())
                 st.error(f"Error running crew: {exc}")
 
+
 if st.session_state.get("last_url"):
     st.caption(f"Last run URL: `{st.session_state['last_url']}`")
 
