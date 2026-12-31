@@ -1,0 +1,7 @@
+crewai[tools,google-genai]
+python-dotenv
+requests
+beautifulsoup4
+pandas
+streamlit
+pydantic

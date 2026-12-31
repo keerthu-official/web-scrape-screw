@@ -1,0 +1,47 @@
+scrape_task:
+  description: >
+    Use ScrapeWebsiteTool to scrape the first page of {target_url}.
+    Extract and present the book information you can read from the page text
+    (titles, prices, and ratings if present).
+    Explicitly state at the end whether star ratings (1 to 5 stars) were
+    present in the scraped text or missing.
+  expected_output: >
+    The scraped text summary of books from {target_url}, plus an explicit note
+    stating whether star ratings are present or missing.
+  agent: scraper
+
+analyze_task:
+  description: >
+    Review the Scraper's output for {target_url}.
+    Check whether complete titles, numeric prices, and star ratings (1-5) are
+    available for every item on the page.
+    If star ratings are missing, incomplete, or titles appear truncated, call
+    the "Extract Book Ratings from HTML" tool with url="{target_url}" to read
+    the raw HTML directly.
+    - If structured book/product records (title, price, rating) are found, call
+      the "Save Books and Compute Stats" tool to write books.csv and compute
+      exact statistics in Python, then return that exact JSON verbatim.
+    - If the page is NOT a book catalog (count is 0), do NOT invent prices or
+      ratings and do NOT call "Save Books and Compute Stats"; instead return a
+      clear, structured summary of the key items/facts scraped from {target_url}.
+  expected_output: >
+    Either the verbatim JSON statistics summary produced by "Save Books and
+    Compute Stats" (confirming books.csv has been saved), or a structured
+    summary of the scraped page if no book product cards are present.
+  agent: analyst
+
+report_task:
+  description: >
+    Write a short, clear, beginner-friendly Markdown report for {target_url}
+    using ONLY the Analyst's verified output.
+    - If Python-calculated JSON statistics are provided, include: source URL,
+      total count, minimum/maximum price with item names, average price, median
+      price, rating distribution (1 to 5 stars), top-rated items with prices,
+      and a note that all statistics were calculated in Python from books.csv.
+      Copy every number verbatim; do NOT recalculate.
+    - If the page was a general website (no book stats JSON), summarize the
+      main sections, key facts, and items found at {target_url} clearly.
+  expected_output: >
+    A concise, well-formatted Markdown report saved to report.md.
+  agent: writer
+  output_file: report.md
